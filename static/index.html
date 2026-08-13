@@ -1,0 +1,167 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <meta name="description" content="AudioScrapper — AI-powered audio transcription with custom PDF rules. Upload your audio, apply your rules, and get beautifully formatted transcripts.">
+  <meta name="theme-color" content="#0a0a1a">
+  <meta name="color-scheme" content="dark">
+  <title>AudioScrapper — AI-Powered Audio Transcription</title>
+
+  <!-- Google Font: Inter -->
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700;800&display=swap" rel="stylesheet">
+
+  <link rel="stylesheet" href="/static/styles.css">
+</head>
+<body>
+  <div class="app-container">
+
+    <!-- ===== Header ===== -->
+    <header class="header" id="header">
+      <span class="header__icon" aria-hidden="true">🎙️</span>
+      <h1 class="header__title">AudioScrapper</h1>
+      <p class="header__tagline">AI-Powered Audio Transcription with Custom Rules</p>
+    </header>
+
+    <!-- ===== Status Message ===== -->
+    <div class="status-message" id="statusMessage" role="alert">
+      <span class="status-message__text" id="statusText"></span>
+      <button class="status-message__close" id="statusClose" aria-label="Dismiss message">&times;</button>
+    </div>
+
+    <!-- ===== Upload Section ===== -->
+    <section class="glass-card" id="uploadSection" style="animation-delay: 0.1s;">
+      <h2 class="section-title">
+        <span class="section-title__icon" aria-hidden="true">📂</span>
+        Upload Files
+      </h2>
+
+      <div class="upload-grid">
+        <!-- Audio Upload Zone -->
+        <div class="upload-zone" id="audioZone" tabindex="0" role="button" aria-label="Upload audio file">
+          <input type="file" id="audioInput" accept=".mp3,.wav,.m4a" aria-hidden="true">
+          <span class="upload-zone__icon" aria-hidden="true">🎵</span>
+          <div class="upload-zone__title">Audio File</div>
+          <div class="upload-zone__hint">Drag &amp; drop or click to browse</div>
+          <span class="upload-zone__formats">MP3, WAV, M4A</span>
+          <div id="audioChip"></div>
+        </div>
+
+        <!-- PDF Rules Upload Zone -->
+        <div class="upload-zone" id="pdfZone" tabindex="0" role="button" aria-label="Upload PDF rules file">
+          <input type="file" id="pdfInput" accept=".pdf" aria-hidden="true">
+          <span class="upload-zone__icon" aria-hidden="true">📋</span>
+          <div class="upload-zone__title">PDF Rules</div>
+          <div class="upload-zone__hint">Drag &amp; drop or click to browse</div>
+          <span class="upload-zone__formats">PDF</span>
+          <div id="pdfChip"></div>
+        </div>
+      </div>
+    </section>
+
+    <!-- ===== Action Button ===== -->
+    <div class="action-section">
+      <button class="btn-transcribe" id="transcribeBtn" disabled>
+        <span class="btn-transcribe__spinner" aria-hidden="true"></span>
+        <span class="btn-transcribe__label">Transcribe &amp; Apply Rules</span>
+      </button>
+    </div>
+
+    <!-- ===== Progress Section ===== -->
+    <section class="glass-card progress-section" id="progressSection">
+      <h2 class="section-title">
+        <span class="section-title__icon" aria-hidden="true">⚙️</span>
+        Processing
+      </h2>
+
+      <div class="progress-steps" id="progressSteps">
+        <div class="progress-step" data-step="0">
+          <span class="progress-step__icon">⬜</span>
+          <span>Uploading files…</span>
+        </div>
+        <div class="progress-step" data-step="1">
+          <span class="progress-step__icon">⬜</span>
+          <span>Transcribing audio…</span>
+        </div>
+        <div class="progress-step" data-step="2">
+          <span class="progress-step__icon">⬜</span>
+          <span>Parsing PDF rules…</span>
+        </div>
+        <div class="progress-step" data-step="3">
+          <span class="progress-step__icon">⬜</span>
+          <span>Applying rules…</span>
+        </div>
+        <div class="progress-step" data-step="4">
+          <span class="progress-step__icon">⬜</span>
+          <span>Done!</span>
+        </div>
+      </div>
+
+      <div class="progress-bar-container">
+        <div class="progress-bar" id="progressBar"></div>
+      </div>
+    </section>
+
+    <!-- ===== Speaker Analysis Section ===== -->
+    <section class="glass-card speaker-section" id="speakerSection">
+      <h2 class="section-title">
+        <span class="section-title__icon" aria-hidden="true">🗣️</span>
+        Speaker Analysis
+      </h2>
+
+      <div class="speaker-summary" id="speakerSummary">
+        <span class="speaker-badge" id="speakerCount">0 Speakers Detected</span>
+      </div>
+
+      <div class="speaker-grid" id="speakerGrid">
+        <!-- Speaker cards rendered dynamically by JS -->
+      </div>
+    </section>
+
+    <!-- ===== Result Section ===== -->
+    <section class="glass-card result-section" id="resultSection">
+      <h2 class="section-title">
+        <span class="section-title__icon" aria-hidden="true">📝</span>
+        Transcript
+      </h2>
+
+      <div class="tabs" role="tablist">
+        <button class="tab-btn is-active" id="tabFormatted" role="tab" aria-selected="true" aria-controls="panelFormatted">
+          Formatted Transcript
+        </button>
+        <button class="tab-btn" id="tabRaw" role="tab" aria-selected="false" aria-controls="panelRaw">
+          Raw Transcript
+        </button>
+      </div>
+
+      <div class="transcript-display" id="panelFormatted" role="tabpanel" aria-labelledby="tabFormatted"></div>
+      <div class="transcript-display hidden" id="panelRaw" role="tabpanel" aria-labelledby="tabRaw"></div>
+
+      <div class="result-stats" id="resultStats">
+        <div class="stat-item">
+          <span class="stat-item__label">Time Taken</span>
+          <span class="stat-item__value" id="statTime">—</span>
+        </div>
+        <div class="stat-item">
+          <span class="stat-item__label">Model</span>
+          <span class="stat-item__value" id="statModel">—</span>
+        </div>
+        <div class="stat-item">
+          <span class="stat-item__label">Audio File</span>
+          <span class="stat-item__value" id="statDuration">—</span>
+        </div>
+      </div>
+    </section>
+
+    <!-- ===== Footer ===== -->
+    <footer class="footer">
+      Built with ✨ by <a href="#">AudioScrapper</a> &middot; AI-Powered Transcription
+    </footer>
+
+  </div>
+
+  <script src="/static/script.js"></script>
+</body>
+</html>
